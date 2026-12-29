@@ -117,13 +117,14 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 ### Tests for User Story 4
 
-- [ ] T034 [P] [US4] Crear pruebas de contrato e integración para estado administrativo, acceso por rol e historial cronológico con `limit` de 1 a 100 (50 por defecto) y cursor `before` ISO-8601 UTC exclusivo en `backend/tests/contract/iot-monitoring.contract.test.ts` y `backend/tests/integration/iot-monitoring.integration.test.ts`.
-- [ ] T035 [P] [US4] Crear pruebas del panel para estado de comunicación, ocupación desconocida al vencer, historial paginado y cancelación del polling al abandonar la vista en `frontend/src/app/features/iot/iot-monitoring-page.component.spec.ts`.
+- [ ] T034 [P] [US4] Crear pruebas de contrato para el acceso administrativo a `GET /api/iot/spaces/:spaceId/history`, validación de espacio y paginación con `limit` de 1 a 100 (50 por defecto) y cursor `before` ISO-8601 UTC exclusivo en `backend/tests/contract/iot-monitoring.contract.test.ts`.
+- [ ] T035 [P] [US4] Crear una prueba de integración explícita que consulte el historial del espacio después de asociar sucesivamente dos dispositivos y verifique que se devuelven los eventos de ambos, y que las reservas y eventos históricos permanecen después de desactivar el espacio y el dispositivo, en `backend/tests/integration/iot-monitoring.integration.test.ts`.
+- [ ] T036 [P] [US4] Crear pruebas del panel para estado de comunicación, ocupación desconocida al vencer, historial paginado y cancelación del polling al abandonar la vista en `frontend/src/app/features/iot/iot-monitoring-page.component.spec.ts`.
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] Implementar consultas administrativas de estado y eventos en `backend/src/services/iot/iot-monitoring.service.ts`, `backend/src/controllers/iot-monitoring.controller.ts` y `backend/src/routes/iot.routes.ts`; aceptar `limit` de 1 a 100 (50 por defecto) y `before` como cursor ISO-8601 UTC exclusivo, presentar cada página en orden cronológico y no crear eventos por falta de reportes.
-- [ ] T037 [US4] Implementar panel Angular protegido para monitoreo e historial en `frontend/src/app/features/iot/iot-monitoring-page.component.ts`, `frontend/src/app/features/iot/iot-monitoring-page.component.html` y `frontend/src/app/features/iot/iot-monitoring-page.component.css`; actualizar la ruta administrativa en `frontend/src/app/app.routes.ts` y cancelar el polling RxJS de 10 segundos al salir.
+- [ ] T037 [US4] Implementar consultas administrativas de estado y eventos por dispositivo y por espacio en `backend/src/services/iot/iot-monitoring.service.ts`, `backend/src/controllers/iot-monitoring.controller.ts` y `backend/src/routes/iot.routes.ts`; la consulta por espacio debe filtrar por el `spaceId` inmutable de los eventos e incluir dispositivos anteriores. Aceptar `limit` de 1 a 100 (50 por defecto) y `before` como cursor ISO-8601 UTC exclusivo, presentar cada página en orden cronológico y no crear eventos por falta de reportes.
+- [ ] T038 [US4] Implementar panel Angular protegido para monitoreo e historial en `frontend/src/app/features/iot/iot-monitoring-page.component.ts`, `frontend/src/app/features/iot/iot-monitoring-page.component.html` y `frontend/src/app/features/iot/iot-monitoring-page.component.css`; actualizar la ruta administrativa en `frontend/src/app/app.routes.ts` y cancelar el polling RxJS de 10 segundos al salir.
 
 **Checkpoint**: Solo administradores acceden al monitoreo; los solicitantes conservan su consulta de ocupación.
 
@@ -133,9 +134,9 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 **Purpose**: Validar la demostración completa, seguridad de comunicaciones y regresión del primer parcial.
 
-- [ ] T038 Completar en `specs/002-iot-ocupacion-espacios/quickstart.md` la secuencia reproducible de aprovisionamiento, consulta, credencial revocada, desconexión, recuperación y verificación de que no se alteran reservas; incluir una prueba de usabilidad que mida que al menos el 95% de solicitantes distingue reserva y ocupación en menos de 60 segundos.
-- [ ] T039 Ejecutar la regresión del primer parcial con `npm run test` y verificar los contratos y reglas de `backend/tests/contract/spaces-availability.contract.test.ts`, `backend/tests/contract/reservations-create.contract.test.ts`, `backend/tests/unit/reservations-overlap.unit.test.ts`, `backend/tests/integration/reservations-cancel-release.integration.test.ts` y `backend/tests/integration/auth-roles.integration.test.ts`.
-- [ ] T040 Ejecutar `npm run build` y `npm run test` desde la raíz con MongoDB replica set configurado; verificar además las pruebas de TLS, las rutas protegidas y que ningún secreto aparezca en respuestas de listado, historial o logs, según `backend/tests/integration/https-server.integration.test.ts` y `backend/tests/contract/iot-devices.contract.test.ts`.
+- [ ] T039 Completar en `specs/002-iot-ocupacion-espacios/quickstart.md` la secuencia reproducible de aprovisionamiento, consulta, credencial revocada, desconexión, recuperación y verificación de que no se alteran reservas; incluir una prueba de usabilidad que mida que al menos el 95% de solicitantes distingue reserva y ocupación en menos de 60 segundos.
+- [ ] T040 Ejecutar la regresión del primer parcial con `npm run test` y verificar los contratos y reglas de `backend/tests/contract/spaces-availability.contract.test.ts`, `backend/tests/contract/reservations-create.contract.test.ts`, `backend/tests/unit/reservations-overlap.unit.test.ts`, `backend/tests/integration/reservations-cancel-release.integration.test.ts` y `backend/tests/integration/auth-roles.integration.test.ts`.
+- [ ] T041 Ejecutar `npm run build` y `npm run test` desde la raíz con MongoDB replica set configurado; verificar además las pruebas de TLS, las rutas protegidas y que ningún secreto aparezca en respuestas de listado, historial o logs, según `backend/tests/integration/https-server.integration.test.ts` y `backend/tests/contract/iot-devices.contract.test.ts`.
 
 ---
 
@@ -148,7 +149,7 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 - **US2 (Phase 3, P1)**: Depende de Foundational; provee el registro, las asociaciones y las credenciales requeridas por el dispositivo.
 - **US3 (Phase 4, P1)**: Depende de Foundational y del aprovisionamiento de US2. La validación del pinout físico precede al cableado y la prueba de hardware.
 - **US1 (Phase 5, P1)**: Depende de US2 y US3 para demostrar estados con lecturas físicas y reservas; su servicio también se puede probar con fixtures aislados.
-- **US4 (Phase 6, P2)**: Depende de US2 y US3 para mostrar dispositivos y eventos. Tras esas dependencias puede desarrollarse en paralelo con US1 si hay capacidad.
+- **US4 (Phase 6, P2)**: Depende de US2 y US3 para mostrar dispositivos y eventos, incluida la consulta por espacio de transiciones de dispositivos sustituidos. Tras esas dependencias puede desarrollarse en paralelo con US1 si hay capacidad.
 - **Polish (Phase 7)**: Depende de las historias que integran la demostración y la consulta de extremo a extremo.
 
 ### User Story Dependencies
@@ -156,7 +157,7 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 - **US2 (P1)**: Comienza después de Foundational; no depende de otra historia.
 - **US3 (P1)**: Comienza después de Foundational; la demostración completa requiere un dispositivo registrado y credencial emitida por US2.
 - **US1 (P1)**: Requiere la asociación de US2 y lecturas válidas de US3 para verificar las cuatro combinaciones con datos reales.
-- **US4 (P2)**: Requiere datos de dispositivos/lecturas de US2 y US3; puede implementarse en paralelo con US1 una vez disponible ese flujo.
+- **US4 (P2)**: Requiere datos de dispositivos/lecturas de US2 y US3; consulta eventos por el `spaceId` histórico e inmutable para incluir dispositivos sustituidos. Puede implementarse en paralelo con US1 una vez disponible ese flujo.
 
 ### Parallel Opportunities
 
@@ -164,7 +165,7 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 - **US2**: T009–T012 son pruebas independientes en archivos distintos; implementación backend y Angular puede repartirse una vez fijado el contrato.
 - **US3**: T017–T019 son pruebas unitarias, de contrato e integración independientes; firmware puede avanzar en paralelo con el backend después de confirmar hardware.
 - **US1**: T026–T029 son pruebas de capas separadas; backend y frontend pueden implementarse en paralelo una vez definidos los contratos.
-- **US4**: T034 y T035 permiten trabajo paralelo en backend y frontend; ambos requieren que US2/US3 establezcan los datos.
+- **US4**: T034–T036 permiten trabajo paralelo en pruebas de contrato, integración de backend y frontend; requieren que US2/US3 establezcan los datos.
 
 ### Parallel Examples
 
@@ -172,7 +173,7 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 US2: T009 (contratos API) || T010 (asociación MongoDB) || T011 (credenciales) || T012 (panel)
 US3: T017 (reglas unidad) || T018 (contrato de reporte) || T019 (atomicidad)
 US1: T026 (servicio) || T027 (contrato HTTP) || T028 (integración) || T029 (vista Angular)
-US4: T034 (API e historial) || T035 (panel Angular)
+US4: T034 (contrato) || T035 (historial/retención e integración) || T036 (panel Angular)
 ```
 
 ## Implementation Strategy

@@ -100,3 +100,9 @@ Un cambio de estado actualiza el dispositivo y agrega el evento en una transacci
 
 Requiere rol `administrador`. Devuelve transiciones para el dispositivo, con paginación por cursor temporal (`limit` de 1 a 100, 50 por defecto; `before` recibe un instante ISO-8601 UTC exclusivo). Cada página contiene los eventos más recientes anteriores al cursor y un `nextCursor` cuando quedan resultados. Cada evento contiene `spaceId`, `state` y `receivedAt`; la interfaz los presenta en orden cronológico. La ausencia de comunicación no genera eventos.
 
+## `GET /api/iot/spaces/:spaceId/history`
+
+Requiere rol `administrador`. Devuelve las transiciones de ocupación del espacio indicado, consultando `EventoOcupacion.spaceId` y no solo la asociación actual del dispositivo. Por ello, incluye también eventos de dispositivos que estuvieron asociados anteriormente al mismo espacio; la referencia inmutable `spaceId` de cada evento conserva esa relación después de una reasociación o sustitución.
+
+La paginación usa `limit` de 1 a 100 (50 por defecto) y `before` como instante ISO-8601 UTC exclusivo. Cada página contiene los eventos más recientes anteriores al cursor, presentados en orden cronológico, y un `nextCursor` cuando quedan resultados. Cada evento incluye `deviceId`, `spaceId`, `state` y `receivedAt`. Un `spaceId` inválido produce `400`; un espacio válido sin eventos devuelve una lista vacía. La ausencia de comunicación no genera eventos.
+
