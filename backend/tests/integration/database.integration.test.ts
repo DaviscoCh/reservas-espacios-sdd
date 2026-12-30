@@ -60,4 +60,47 @@ describeWithDatabase('persistencia en MongoDB (Mongoose)', () => {
     expect(indexKeys).toContainEqual({ userId: 1, status: 1, startAt: 1 });
     expect([SpaceModel.collection.name, ReservationModel.collection.name]).toEqual(['espacios', 'reservas']);
   });
+
+  it('confirma escrituras multi-documento y las revierte como una sola transacción', async () => {
+    const session = await mongoose.startSession();
+    try {
+      await session.withTransaction(async () => {
+        await UserModel.create(
+          [{ email: 'transaction@test.com', passwordHash: 'hash', role: 'solicitante' }],
+          { session },
+        );
+        await SpaceModel.create(
+          [{ name: 'Sala Transaccional', type: 'sala', capacity: 10, location: 'Pruebas' }],
+          { session },
+        );
+      });
+    } finally {
+      await session.endSession();
+    }
+
+    expect(await UserModel.exists({ email: 'transaction@test.com' })).not.toBeNull();
+    expect(await SpaceModel.exists({ name: 'Sala Transaccional' })).not.toBeNull();
+
+    const rollbackSession = await mongoose.startSession();
+    try {
+      await expect(
+        rollbackSession.withTransaction(async () => {
+          await UserModel.create(
+            [{ email: 'rollback@test.com', passwordHash: 'hash', role: 'solicitante' }],
+            { session: rollbackSession },
+          );
+          await SpaceModel.create(
+            [{ name: 'Sala Revertida', type: 'sala', capacity: 10, location: 'Pruebas' }],
+            { session: rollbackSession },
+          );
+          throw new Error('abortar transacción de prueba');
+        }),
+      ).rejects.toThrow('abortar transacción de prueba');
+    } finally {
+      await rollbackSession.endSession();
+    }
+
+    expect(await UserModel.exists({ email: 'rollback@test.com' })).toBeNull();
+    expect(await SpaceModel.exists({ name: 'Sala Revertida' })).toBeNull();
+  });
 });

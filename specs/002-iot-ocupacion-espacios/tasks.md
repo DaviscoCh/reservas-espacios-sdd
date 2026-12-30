@@ -16,8 +16,8 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 **Purpose**: Escribir primero las verificaciones de los prerrequisitos técnicos compartidos.
 
-- [ ] T001 [P] Agregar una prueba de integración de HTTPS que acepte CA y SAN confiables y rechace CA o identidad incorrectas en `backend/tests/integration/https-server.integration.test.ts`.
-- [ ] T002 [P] Agregar una prueba de integración que verifique transacciones multi-documento con el replica set configurado en `backend/tests/integration/database.integration.test.ts`.
+- [x] T001 [P] Agregar una prueba de integración de HTTPS que acepte CA y SAN confiables y rechace CA o identidad incorrectas en `backend/tests/integration/https-server.integration.test.ts`.
+- [x] T002 [P] Agregar una prueba de integración que verifique transacciones multi-documento con el replica set configurado en `backend/tests/integration/database.integration.test.ts`.
 
 ---
 
@@ -25,12 +25,12 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 **Purpose**: Configurar transporte seguro, MongoDB transaccional y modelos comunes antes de las historias.
 
-- [ ] T003 Configurar MongoDB 7 como replica set `rs0` para CI en `.github/workflows/pull-request.yml` (iniciar con `--replSet rs0` y ejecutar `rs.initiate()` antes de las pruebas), preparar la URI con `replicaSet=rs0` en `backend/tests/helpers/database.ts` y documentar el inicio local en `specs/002-iot-ocupacion-espacios/quickstart.md`.
-- [ ] T004 Añadir lectura y validación de `HTTPS_CERT_PATH` y `HTTPS_KEY_PATH` como rutas externas obligatorias para el servidor en `backend/src/config/env.ts`.
-- [ ] T005 Sustituir `app.listen` por un servidor `node:https` que cargue el certificado y la clave configurados, falle explícitamente si faltan y no ofrezca fallback HTTP en `backend/src/server.ts`.
-- [ ] T006 Cambiar el destino del proxy de desarrollo a HTTPS y mantener la validación del certificado (`secure: true`) en `frontend/proxy.conf.json`; documentar la CA de desarrollo confiable en `specs/002-iot-ocupacion-espacios/quickstart.md`.
-- [ ] T007 [P] Crear pruebas unitarias para validaciones, valores iniciales e índices de `DispositivoIoT` y `EventoOcupacion` en `backend/tests/unit/iot-models.unit.test.ts`.
-- [ ] T008 Implementar `DispositivoIoT` y `EventoOcupacion` en `backend/src/models/iot-device.model.ts` y `backend/src/models/occupancy-event.model.ts`, respetando literalmente estas restricciones de `data-model.md`: `deviceCode` es “Obligatorio, normalizado y único”; `spaceId` es “ObjectId opcional”; `associationActive` indica que “solo puede existir una por espacio”; `credentialHash` es “Texto o nulo”; `credentialRevokedAt` es “Fecha o nulo”; `lastOccupancy` admite `ocupado`, `desocupado` o `desconocido`; `lastReportedAt` es “Fecha completa o nulo”; `receivedAt` es hora UTC asignada por el backend e `EventoOcupacion.spaceId` es inmutable. Declarar el índice parcial único por `spaceId` para asociaciones activas.
+- [x] T003 Configurar MongoDB 7 como replica set `rs0` para CI en `.github/workflows/pull-request.yml` (iniciar con `--replSet rs0` y ejecutar `rs.initiate()` antes de las pruebas), preparar la URI con `replicaSet=rs0` en `backend/tests/helpers/database.ts` y documentar el inicio local en `specs/002-iot-ocupacion-espacios/quickstart.md`.
+- [x] T004 Añadir lectura y validación de `HTTPS_CERT_PATH` y `HTTPS_KEY_PATH` como rutas externas obligatorias para el servidor en `backend/src/config/env.ts`.
+- [x] T005 Sustituir `app.listen` por un servidor `node:https` que cargue el certificado y la clave configurados, falle explícitamente si faltan y no ofrezca fallback HTTP en `backend/src/server.ts`.
+- [x] T006 Cambiar el destino del proxy de desarrollo a HTTPS y mantener la validación del certificado (`secure: true`) en `frontend/proxy.conf.json`; documentar la CA de desarrollo confiable en `specs/002-iot-ocupacion-espacios/quickstart.md`.
+- [x] T007 [P] Crear pruebas unitarias para validaciones, valores iniciales e índices de `DispositivoIoT` y `EventoOcupacion` en `backend/tests/unit/iot-models.unit.test.ts`.
+- [x] T008 Implementar `DispositivoIoT` y `EventoOcupacion` en `backend/src/models/iot-device.model.ts` y `backend/src/models/occupancy-event.model.ts`, respetando literalmente estas restricciones de `data-model.md`: `deviceCode` es “Obligatorio, normalizado y único”; `spaceId` es “ObjectId opcional”; `associationActive` indica que “solo puede existir una por espacio”; `credentialHash` es “Texto o nulo”; `credentialRevokedAt` es “Fecha o nulo”; `lastOccupancy` admite `ocupado`, `desocupado` o `desconocido`; `lastReportedAt` es “Fecha completa o nulo”; `receivedAt` es hora UTC asignada por el backend e `EventoOcupacion.spaceId` es inmutable. Declarar el índice parcial único por `spaceId` para asociaciones activas.
 
 **Checkpoint**: TLS, replica set y modelos compartidos disponibles; las historias pueden comenzar.
 

@@ -4,27 +4,52 @@ Esta guía describe las verificaciones que se ejecutarán una vez implementada l
 
 ## Prerrequisitos de la demostración
 
-- Node.js 24, npm y MongoDB 7, como en el proyecto.
+- Node.js 24, npm y MongoDB 7 en CI o una versión local compatible, iniciado como replica set (`rs0`).
 - MongoDB local de desarrollo/pruebas iniciado como replica set (`rs0`) para transacciones.
 - Certificado y clave TLS proporcionados fuera del repositorio, con nombre/IP en Subject Alternative Name que coincida con la URL usada por el ESP32.
 - CA raíz de desarrollo instalada en la validación TLS del ESP32. No desactivar validación de certificado.
 - ESP32 con framework Arduino-ESP32 y módulo HLK-LD2410 conectado según el manual y las especificaciones eléctricas de la variante exacta de placa/sensor.
 - Acceso a una cuenta administradora para registrar el dispositivo y a una cuenta solicitante para consultar ocupación.
 
+## Preparar MongoDB local como replica set
+
+Usa una instancia y un directorio de datos dedicados a desarrollo/pruebas; no apuntes estos comandos a la instancia original ni a sus datos. En PowerShell, crea un directorio de datos separado e inicia MongoDB:
+
+```powershell
+$mongoDataPath = 'C:\data\reservas-iot-rs0'
+New-Item -ItemType Directory -Force -Path $mongoDataPath | Out-Null
+mongod --dbpath $mongoDataPath --replSet rs0 --port 27018 --bind_ip 127.0.0.1
+```
+
+En otra terminal, inicializa el replica set una sola vez:
+
+```powershell
+mongosh 'mongodb://127.0.0.1:27018/admin' --eval 'rs.initiate({_id: "rs0", members: [{_id: 0, host: "127.0.0.1:27018"}]})'
+```
+
+Espera a que `rs.status()` indique PRIMARY antes de ejecutar las pruebas. Usa una base de datos de pruebas separada y la opción `replicaSet=rs0`:
+
+```powershell
+$env:MONGODB_TEST_URI = 'mongodb://127.0.0.1:27018/reservas_iot_test?replicaSet=rs0'
+npm run test:backend
+```
+
+Las pruebas de integración eliminan y recrean únicamente la base indicada en `MONGODB_TEST_URI`. No configures la URI de la instancia original.
+
 ## Iniciar el backend HTTPS
 
 Desde PowerShell, usando certificados existentes y una instancia MongoDB replica set:
 
 ```powershell
-$env:MONGODB_URI = 'mongodb://127.0.0.1:27017/reservas-espacios?replicaSet=rs0'
+$env:MONGODB_URI = 'mongodb://127.0.0.1:27018/reservas-espacios?replicaSet=rs0'
 $env:HTTPS_CERT_PATH = 'C:\certificados\api-cert.pem'
 $env:HTTPS_KEY_PATH = 'C:\certificados\api-key.pem'
 npm --prefix backend run dev
 ```
 
-El servidor debe iniciar en HTTPS y fallar de forma explícita si el certificado o la clave no están disponibles. Nunca debe atender reportes IoT por HTTP.
+El servidor debe iniciar en HTTPS y fallar de forma explícita si falta la ruta del certificado o de la clave, o si no puede leer los archivos. Nunca debe atender reportes IoT por HTTP. Mantén ambos archivos TLS fuera del repositorio.
 
-Para que el proxy de desarrollo de Angular confíe en la CA local, iniciar el frontend con esa CA disponible al proceso Node:
+Para que el proxy de desarrollo de Angular confíe en la CA local, configura su certificado raíz mediante `NODE_EXTRA_CA_CERTS` al iniciar el frontend. El proxy conserva la validación TLS habilitada:
 
 ```powershell
 $env:NODE_EXTRA_CA_CERTS = 'C:\certificados\ca-raiz.pem'
@@ -36,7 +61,7 @@ La configuración del proxy local debe apuntar a la URL HTTPS del backend y veri
 Para las pruebas de integración:
 
 ```powershell
-$env:MONGODB_TEST_URI = 'mongodb://127.0.0.1:27017/reservas-espacios-test?replicaSet=rs0'
+$env:MONGODB_TEST_URI = 'mongodb://127.0.0.1:27018/reservas_iot_test?replicaSet=rs0'
 npm run test:backend
 ```
 
@@ -65,7 +90,7 @@ npm run test:frontend
 npm run build
 ```
 
-Las pruebas de backend que requieren MongoDB deben ejecutarse con `MONGODB_TEST_URI` apuntando al replica set. Para el firmware, compilar y cargar el sketch con la placa ESP32 seleccionada en Arduino-ESP32; la placa debe validar la CA del servidor antes de enviar la primera lectura.
+Las pruebas de backend que requieren MongoDB deben ejecutarse con `MONGODB_TEST_URI` apuntando a una base de pruebas del replica set. Para el firmware, compilar y cargar el sketch con la placa ESP32 seleccionada en Arduino-ESP32; la placa debe validar la CA del servidor antes de enviar la primera lectura.
 
 ## Criterio de salida
 

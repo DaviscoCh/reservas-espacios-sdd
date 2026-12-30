@@ -9,6 +9,11 @@ export interface AppConfig {
   operatingDayEnd: string;
 }
 
+export interface HttpsConfig {
+  certPath: string;
+  keyPath: string;
+}
+
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function readTime(name: string, fallback: string): string {
@@ -55,4 +60,18 @@ export function getConfig(): AppConfig {
     operatingDayStart,
     operatingDayEnd,
   };
+}
+
+export function getHttpsConfig(): HttpsConfig {
+  const certPath = process.env['HTTPS_CERT_PATH']?.trim();
+  const keyPath = process.env['HTTPS_KEY_PATH']?.trim();
+
+  if (!certPath) {
+    throw new Error('La variable HTTPS_CERT_PATH es obligatoria');
+  }
+  if (!keyPath) {
+    throw new Error('La variable HTTPS_KEY_PATH es obligatoria');
+  }
+
+  return { certPath, keyPath };
 }
