@@ -68,14 +68,14 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 ### Tests for User Story 3
 
-- [ ] T017 [P] [US3] Crear pruebas unitarias para autenticación `Authorization: Device`, estados permitidos, asociación activa, dispositivo habilitado y deduplicación de transiciones en `backend/tests/unit/iot-reading-service.unit.test.ts`.
-- [ ] T018 [P] [US3] Crear pruebas de contrato de `POST /api/iot/devices/:deviceId/readings` para credencial válida/ausente/incorrecta/revocada, payload inválido, dispositivo desconocido o desasociado y respuesta con hora UTC del backend en `backend/tests/contract/iot-readings.contract.test.ts`.
-- [ ] T019 [P] [US3] Crear pruebas de integración con replica set para atomicidad estado-evento, rollback, heartbeat del mismo estado sin evento duplicado, rechazo sin mutaciones y recuperación con el siguiente reporte válido en `backend/tests/integration/iot-readings.integration.test.ts`.
+- [X] T017 [P] [US3] Crear pruebas unitarias para autenticación `Authorization: Device`, estados permitidos, asociación activa, dispositivo habilitado y deduplicación de transiciones en `backend/tests/unit/iot-reading-service.unit.test.ts`.
+- [X] T018 [P] [US3] Crear pruebas de contrato de `POST /api/iot/devices/:deviceId/readings` para credencial válida/ausente/incorrecta/revocada, payload inválido, dispositivo desconocido o desasociado y respuesta con hora UTC del backend en `backend/tests/contract/iot-readings.contract.test.ts`.
+- [X] T019 [P] [US3] Crear pruebas de integración con replica set para atomicidad estado-evento, rollback, heartbeat del mismo estado sin evento duplicado, rechazo sin mutaciones y recuperación con el siguiente reporte válido en `backend/tests/integration/iot-readings.integration.test.ts`.
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Implementar autenticación IoT separada de JWT y validación de reportes en `backend/src/middleware/authenticate-iot-device.ts` y `backend/src/services/iot/iot-reading.service.ts`; nunca registrar secretos y actualizar estado más evento dentro de una transacción.
-- [ ] T021 [US3] Implementar el controlador de reportes y montar la ruta de lecturas bajo `/api/iot` en `backend/src/controllers/iot-readings.controller.ts` y `backend/src/routes/iot.routes.ts`; un reporte repetido solo debe actualizar `lastReportedAt`.
+- [X] T020 [US3] Implementar autenticación IoT separada de JWT y validación de reportes en `backend/src/middleware/authenticate-iot-device.ts` y `backend/src/services/iot/iot-reading.service.ts`; nunca registrar secretos y actualizar estado más evento dentro de una transacción.
+- [X] T021 [US3] Implementar el controlador de reportes y montar la ruta de lecturas bajo `/api/iot` en `backend/src/controllers/iot-readings.controller.ts` y `backend/src/routes/iot.routes.ts`; un reporte repetido solo debe actualizar `lastReportedAt`.
 - [ ] T022 [P] [US3] Confirmar la variante física de ESP32, el pinout UART y los niveles eléctricos compatibles con el LD2410 antes del cableado, y documentar el mapeo validado y advertencias en `iot/esp32-ld2410/README.md`.
 - [ ] T023 [US3] Implementar en `iot/esp32-ld2410/esp32-ld2410.ino` la lectura UART del LD2410 y la conversión validada de presencia a `ocupado`/`desocupado`/`desconocido`, sin inventar un estado ante datos inválidos del sensor.
 - [ ] T024 [US3] Implementar en `iot/esp32-ld2410/esp32-ld2410.ino` el envío HTTPS validando la CA, la credencial `Device` configurada manualmente, el reporte periódico cada 10 segundos y la reconexión Wi-Fi que transmite el estado actual sin reproducir lecturas antiguas; añadir plantilla sin secretos en `iot/esp32-ld2410/device_config.example.h` e ignorar la configuración real en `.gitignore`.
