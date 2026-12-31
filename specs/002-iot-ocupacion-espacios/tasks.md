@@ -44,17 +44,17 @@ description: "Tareas de implementación para el monitoreo IoT de ocupación"
 
 ### Tests for User Story 2
 
-- [ ] T009 [P] [US2] Crear pruebas de contrato para `POST /api/iot/devices`, `GET /api/iot/devices`, `PATCH /api/iot/devices/:deviceId/association`, rotación y revocación de credenciales, incluidos los permisos y errores definidos en `backend/tests/contract/iot-devices.contract.test.ts`.
-- [ ] T010 [P] [US2] Crear pruebas de integración para alta, asociación, desasociación, sustitución, índice único concurrente e integridad de reservas en `backend/tests/integration/iot-devices.integration.test.ts`.
-- [ ] T011 [P] [US2] Probar generación criptográfica, almacenamiento solo del hash, emisión de secreto una sola vez, comparación de tiempo constante, rotación que invalida el anterior y revocación que limpia el hash y deshabilita el dispositivo en `backend/tests/unit/iot-device-service.unit.test.ts`.
-- [ ] T012 [P] [US2] Crear pruebas del panel de administración para registro, asociación, presentación única de la credencial, rotación, revocación y errores en `frontend/src/app/features/iot/iot-admin-page.component.spec.ts`.
+- [x] T009 [P] [US2] Crear pruebas de contrato para `POST /api/iot/devices`, `GET /api/iot/devices`, `PATCH /api/iot/devices/:deviceId/association`, rotación y revocación de credenciales, incluidos los permisos y errores definidos en `backend/tests/contract/iot-devices.contract.test.ts`.
+- [x] T010 [P] [US2] Crear pruebas de integración para alta, asociación, desasociación, sustitución, índice único concurrente e integridad de reservas en `backend/tests/integration/iot-devices.integration.test.ts`.
+- [x] T011 [P] [US2] Probar generación criptográfica, almacenamiento solo del hash, emisión de secreto una sola vez, comparación de tiempo constante, rotación que invalida el anterior y revocación que limpia el hash y deshabilita el dispositivo en `backend/tests/unit/iot-device-service.unit.test.ts`.
+- [x] T012 [P] [US2] Crear pruebas del panel de administración para registro, asociación, presentación única de la credencial, rotación, revocación y errores en `frontend/src/app/features/iot/iot-admin-page.component.spec.ts`.
 
 ### Implementation for User Story 2
 
-- [ ] T013 [US2] Implementar registro, asociación/desasociación, generación/verificación de credenciales, rotación y revocación en `backend/src/services/iot/iot-device.service.ts`; respetar el índice único parcial y conservar los eventos previos al sustituir una asociación.
-- [ ] T014 [US2] Implementar controlador y rutas administrativas para registro, listado, asociación y ciclo de vida de credenciales en `backend/src/controllers/iot-devices.controller.ts`, `backend/src/routes/iot.routes.ts` y `backend/src/routes/index.ts`, reutilizando JWT y rol `administrador`.
-- [ ] T015 [US2] Implementar el cliente API y la pantalla de gestión de dispositivos en `frontend/src/app/features/iot/iot-api.service.ts`, `frontend/src/app/features/iot/iot-admin-page.component.ts`, `frontend/src/app/features/iot/iot-admin-page.component.html` y `frontend/src/app/features/iot/iot-admin-page.component.css`; no persistir ni volver a mostrar el secreto emitido.
-- [ ] T016 [US2] Registrar la pantalla de gestión bajo una ruta protegida por el rol `administrador` en `frontend/src/app/app.routes.ts`.
+- [x] T013 [US2] Implementar registro, asociación/desasociación, generación/verificación de credenciales, rotación y revocación en `backend/src/services/iot/iot-device.service.ts`; respetar el índice único parcial y conservar los eventos previos al sustituir una asociación.
+- [x] T014 [US2] Implementar controlador y rutas administrativas para registro, listado, asociación y ciclo de vida de credenciales en `backend/src/controllers/iot-devices.controller.ts`, `backend/src/routes/iot.routes.ts` y `backend/src/routes/index.ts`, reutilizando JWT y rol `administrador`.
+- [x] T015 [US2] Implementar el cliente API y la pantalla de gestión de dispositivos en `frontend/src/app/features/iot/iot-api.service.ts`, `frontend/src/app/features/iot/iot-admin-page.component.ts`, `frontend/src/app/features/iot/iot-admin-page.component.html` y `frontend/src/app/features/iot/iot-admin-page.component.css`; no persistir ni volver a mostrar el secreto emitido.
+- [x] T016 [US2] Registrar la pantalla de gestión bajo una ruta protegida por el rol `administrador` en `frontend/src/app/app.routes.ts`.
 
 **Checkpoint**: El administrador puede aprovisionar y sustituir dispositivos sin alterar espacios ni reservas.
 

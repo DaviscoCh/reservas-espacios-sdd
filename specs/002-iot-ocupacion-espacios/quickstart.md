@@ -69,7 +69,7 @@ MongoDB local debe haberse inicializado previamente como replica set. CI tambié
 
 ## Validación del flujo funcional
 
-1. Iniciar sesión como administrador y registrar `deviceCode` asociado a un espacio activo. Copiar la credencial de la respuesta una sola vez; verificar que no aparece al volver a listar dispositivos.
+1. Iniciar sesión como administrador, abrir `/admin/iot` y registrar `deviceCode` asociado a un espacio activo. Copiar la credencial de la respuesta una sola vez; verificar que no aparece al volver a listar dispositivos.
 2. Configurar en el ESP32: SSID/contraseña de Wi-Fi, URL HTTPS alcanzable en la LAN, ID del dispositivo, credencial individual y CA raíz confiable. No desactivar verificación TLS ni incluir secretos en el repositorio.
 3. Confirmar que el LD2410 informa presencia y que el ESP32 envía un reporte de estado cada 10 segundos. Verificar `lastReportedAt` y el estado en el panel de administración.
 4. Con una reserva vigente, consultar `GET /api/spaces/occupancy` como solicitante y comprobar que reserva y ocupación aparecen separadas. Verificar también los cuatro casos con ocupación conocida.

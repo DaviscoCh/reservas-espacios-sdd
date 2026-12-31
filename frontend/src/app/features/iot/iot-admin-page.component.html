@@ -1,0 +1,100 @@
+<div class="admin">
+  <section aria-labelledby="form-title">
+    <h1 id="form-title">Registrar dispositivo IoT</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="device-code">Código del dispositivo</label>
+        <input id="device-code" type="text" formControlName="deviceCode" autocomplete="off" />
+        @if (form.controls.deviceCode.touched && form.controls.deviceCode.invalid) {
+          <p class="field-error" role="alert">Ingresa el código del dispositivo.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="space-id">Espacio</label>
+        <select id="space-id" formControlName="spaceId">
+          <option value="">Selecciona un espacio</option>
+          @for (space of spaces(); track space.id) {
+            <option [value]="space.id">{{ space.name }} · {{ space.location }}</option>
+          }
+        </select>
+        @if (form.controls.spaceId.touched && form.controls.spaceId.invalid) {
+          <p class="field-error" role="alert">Selecciona un espacio activo.</p>
+        }
+      </div>
+
+      @if (formError(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Registrando…' : 'Registrar dispositivo' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (credentialNotice(); as notice) {
+    <section class="credential-output" role="status" aria-live="polite">
+      <h2>Credencial de {{ notice.deviceCode }}</h2>
+      <p>Cópiala ahora. No volverá a mostrarse.</p>
+      <code>{{ notice.credential }}</code>
+      <button type="button" class="secondary" (click)="hideCredential()">Ocultar credencial</button>
+    </section>
+  }
+
+  <section aria-labelledby="list-title">
+    <h2 id="list-title">Dispositivos</h2>
+    @if (message(); as text) {
+      <p class="success" role="status">{{ text }}</p>
+    }
+    @if (listError(); as error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+    @if (devices().length === 0 && !listError()) {
+      <p>Aún no hay dispositivos registrados.</p>
+    } @else {
+      <ul class="list">
+        @for (device of devices(); track device.id) {
+          <li class="device" [class.inactive]="!device.isEnabled">
+            <div class="info">
+              <strong>{{ device.deviceCode }}</strong>
+              <span class="status">{{ communicationLabels[device.communication] }}</span>
+              <span>Ocupación: {{ occupancyLabels[device.lastOccupancy] }}</span>
+              <span>Último reporte: {{ device.lastReportedAt ?? 'Sin reportes' }}</span>
+            </div>
+
+            <div class="association">
+              <label [for]="'association-' + device.id">Espacio asociado</label>
+              <select
+                [id]="'association-' + device.id"
+                [value]="associationValue(device)"
+                (change)="selectAssociation(device.id, $any($event.target).value)"
+              >
+                <option value="">Sin asociación</option>
+                @for (space of spaces(); track space.id) {
+                  <option [value]="space.id">{{ space.name }}</option>
+                }
+              </select>
+              <button type="button" class="secondary" (click)="saveAssociation(device)" [disabled]="saving()">
+                Guardar asociación
+              </button>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="secondary" (click)="rotate(device)">Rotar credencial</button>
+              @if (confirmingRevocationId() === device.id) {
+                <span class="confirm">¿Revocar la credencial de {{ device.deviceCode }}?</span>
+                <button type="button" class="danger" (click)="revoke(device)">Confirmar revocación</button>
+                <button type="button" class="secondary" (click)="cancelRevocation()">Cancelar</button>
+              } @else if (device.isEnabled) {
+                <button type="button" class="danger-outline" (click)="askToRevoke(device)">Revocar credencial</button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

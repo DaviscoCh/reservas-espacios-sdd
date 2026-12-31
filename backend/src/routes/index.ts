@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRouter from './auth.routes';
+import iotRouter from './iot.routes';
 import reservationsRouter from './reservations.routes';
 import spacesRouter from './spaces.routes';
 
@@ -11,6 +12,7 @@ apiRouter.get('/health', (_req, res) => {
 });
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/iot', iotRouter);
 apiRouter.use('/spaces', spacesRouter);
 apiRouter.use('/reservations', reservationsRouter);
 

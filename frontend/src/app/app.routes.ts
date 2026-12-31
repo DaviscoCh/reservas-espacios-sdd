@@ -31,6 +31,14 @@ export const routes: Routes = [
         (m) => m.SpacesAdminPageComponent,
       ),
   },
+  {
+    path: 'admin/iot',
+    canActivate: [roleGuard('administrador')],
+    loadComponent: () =>
+      import('./features/iot/iot-admin-page.component').then(
+        (m) => m.IotAdminPageComponent,
+      ),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'disponibilidad' },
   { path: '**', redirectTo: 'disponibilidad' },
 ];
